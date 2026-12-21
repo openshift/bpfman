@@ -77,15 +77,15 @@ pub mod directories {
     // RuntimeDirectory: /run/bpfman/
     pub(crate) const RTDIR_MODE: u32 = 0o6770;
     pub(crate) const RTDIR: &str = "/run/bpfman";
-    pub(crate) const RTDIR_FS: &str = "/run/bpfman/fs";
-    pub(crate) const RTDIR_FS_TC_INGRESS: &str = "/run/bpfman/fs/tc-ingress";
-    pub(crate) const RTDIR_FS_TC_EGRESS: &str = "/run/bpfman/fs/tc-egress";
-    pub(crate) const RTDIR_FS_XDP: &str = "/run/bpfman/fs/xdp";
-    pub(crate) const RTDIR_FS_DISPATCHER_TEST: &str = "/run/bpfman/fs/dispatcher-test";
-    pub(crate) const RTDIR_FS_TEST_TC_DISPATCHER: &str = "/run/bpfman/fs/dispatcher-test/tc";
-    pub(crate) const RTDIR_FS_TEST_XDP_DISPATCHER: &str = "/run/bpfman/fs/dispatcher-test/xdp";
-    pub(crate) const RTDIR_FS_LINKS: &str = "/run/bpfman/fs/links";
-    pub const RTDIR_FS_MAPS: &str = "/run/bpfman/fs/maps";
+    pub(crate) const RTDIR_FS: &str = "/sys/fs/bpf/bpfman";
+    pub(crate) const RTDIR_FS_TC_INGRESS: &str = "/sys/fs/bpf/bpfman/tc-ingress";
+    pub(crate) const RTDIR_FS_TC_EGRESS: &str = "/sys/fs/bpf/bpfman/tc-egress";
+    pub(crate) const RTDIR_FS_XDP: &str = "/sys/fs/bpf/bpfman/xdp";
+    pub(crate) const RTDIR_FS_DISPATCHER_TEST: &str = "/sys/fs/bpf/bpfman/dispatcher-test";
+    pub(crate) const RTDIR_FS_TEST_TC_DISPATCHER: &str = "/sys/fs/bpf/bpfman/dispatcher-test/tc";
+    pub(crate) const RTDIR_FS_TEST_XDP_DISPATCHER: &str = "/sys/fs/bpf/bpfman/dispatcher-test/xdp";
+    pub(crate) const RTDIR_FS_LINKS: &str = "/sys/fs/bpf/bpfman/links";
+    pub const RTDIR_FS_MAPS: &str = "/sys/fs/bpf/bpfman/maps";
     // The TUF repository is used to store Rekor and Fulcio public keys.
     pub(crate) const RTDIR_TUF: &str = "/run/bpfman/tuf";
     // Database location must be on tmpfs such as /run
@@ -2053,5 +2053,11 @@ mod tests {
         // Database location must be on tmpfs such as /run
         // See https://github.com/bpfman/bpfman/issues/1563
         assert!(RTDIR_DB.starts_with("/run/"));
+    }
+
+    #[test]
+    fn test_assert_rtdir_fs_on_host_bpffs() {
+        // Pins must live on a bpffs that outlives the daemon container.
+        assert!(RTDIR_FS.starts_with("/sys/fs/bpf"));
     }
 }

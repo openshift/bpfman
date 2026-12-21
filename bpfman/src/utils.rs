@@ -4,14 +4,14 @@
 use std::{
     fs,
     fs::{File, OpenOptions, create_dir_all, set_permissions},
-    io::{BufRead, BufReader, Read},
+    io::Read,
     option::Option,
     os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt},
     path::{Path, PathBuf},
     process,
 };
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow};
 use log::{debug, info, warn};
 use nix::{
     libc::RLIM_INFINITY,
@@ -260,26 +260,6 @@ fn has_cap(cset: caps::CapSet, cap: caps::Capability) {
     debug!("Has {}: {}", cap, caps::has_cap(None, cset, cap).unwrap());
 }
 
-fn is_bpffs_mounted() -> Result<bool, anyhow::Error> {
-    let file = File::open("/proc/mounts").context("Failed to open /proc/mounts")?;
-    let reader = BufReader::new(file);
-    for l in reader.lines() {
-        match l {
-            Ok(line) => {
-                let parts: Vec<&str> = line.split(' ').collect();
-                if parts.len() != 6 {
-                    bail!("expected 6 parts in proc mount")
-                }
-                if parts[0] == "none" && parts[1].contains("bpfman") && parts[2] == "bpf" {
-                    return Ok(true);
-                }
-            }
-            Err(e) => bail!("problem reading lines {}", e),
-        }
-    }
-    Ok(false)
-}
-
 pub(crate) fn initialize_bpfman() -> anyhow::Result<()> {
     has_cap(caps::CapSet::Effective, caps::Capability::CAP_BPF);
     has_cap(caps::CapSet::Effective, caps::Capability::CAP_SYS_ADMIN);
@@ -290,11 +270,7 @@ pub(crate) fn initialize_bpfman() -> anyhow::Result<()> {
 
     // Create directories associated with bpfman
     create_dir_all(RTDIR).context("unable to create runtime directory")?;
-    create_dir_all(RTDIR_FS).context("unable to create mountpoint")?;
-
-    if !is_bpffs_mounted()? {
-        create_bpffs(RTDIR_FS)?;
-    }
+    create_dir_all(RTDIR_FS).context("unable to create pin directory on the host bpffs")?;
     create_dir_all(RTDIR_FS_XDP).context("unable to create xdp dispatcher directory")?;
     create_dir_all(RTDIR_FS_TC_INGRESS)
         .context("unable to create tc ingress dispatcher directory")?;
